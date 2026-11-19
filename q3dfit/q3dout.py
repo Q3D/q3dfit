@@ -1424,7 +1424,7 @@ class q3dout:
         cube_norm = self.fluxnorm
         flux_rescale = float(Decimal(str(cube_norm)) * Decimal(str(data_scale))) * fluxunit
         luminosity_distance = Distance(z = self.zstar, cosmology=cosmology).to('cm')
-        distance_scale = 4 * np.pi * luminosity_distance**2
+        distance_scale = 4 * np.pi * luminosity_distance**2 * (1 + self.zstar)
 
         sm = sm * u.solMass
         mtl = mtl * u.solMass / u.solLum

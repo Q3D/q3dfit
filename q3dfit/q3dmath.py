@@ -37,8 +37,10 @@ def interptemp(spec_lam: ArrayLike,
     if len(template.shape) == 2:
         ntemp = template.shape[1]
         new_temp = np.zeros((spec_lam.shape[0], ntemp))
+        temp2d = True
     else:
         ntemp = 1
+        temp2d = False
 
     if np.min(temp_lam) > np.min(spec_lam):
         print('IFSF_INTERPTEMP: WARNING -- Extrapolating template from ' +
@@ -47,7 +49,7 @@ def interptemp(spec_lam: ArrayLike,
         print('IFSF_INTERPTEMP: WARNING -- Extrapolating template from ' +
               str(max(temp_lam)) + ' to ' + str(max(spec_lam)) + '.')
 
-    if ntemp != 1:
+    if ntemp != 1 or temp2d:
         for i in range(ntemp):
             interpfunc = \
                 interpolate.interp1d(temp_lam, template[:, i], kind='linear')

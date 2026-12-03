@@ -437,9 +437,28 @@ def fitspec(wlambda: np.ndarray,
 
         elif q3di.startempfile is not None:
 
-            # Interpolate template to same grid as data
-            temp_log = q3dmath.interptemp(gdlambda_log, np.log(templatelambdaz),
-                                  template['flux'])
+            if getattr(q3di, 'startemppadkms', None) is not None:
+                npadkms = q3di.startemppadkms
+                if npadkms < 0.:
+                    write_msg('contfit: WARNING: startemppadkms is set to a non-positive value in q3din. Will use the absolute value.', file=q3di.logfile, quiet=quiet)
+                    npadkms = abs(npadkms)
+            else:
+                write_msg('contfit: WARNING: startemppadkms not set in q3din. Defaulting to 1500 km/s.', file=q3di.logfile, quiet=quiet)
+                npadkms = 1500.
+
+            dlnl = (gdlambda_log[-1] - gdlambda_log[0]) / (len(gdlambda_log) - 1)
+            npad = int(np.ceil(npadkms / velscale))
+            ln_ext = gdlambda_log[0] + dlnl * np.arange(-npad, len(gdlambda_log) + npad)
+
+            ext_min, ext_max, tmpmin, tmpmax = np.exp(ln_ext[0]), np.exp(ln_ext[-1]), templatelambdaz[0], templatelambdaz[-1]
+            if tmpmin > ext_min or tmpmax < ext_max:
+                write_msg('contfit: WARNING: Stellar template wavelength range is insufficient for wavelength padding. ' \
+                'Defaulting back to no template padding. This may lead to edge effects in the continuum fit.', file=q3di.logfile, quiet=quiet)
+                npad = 0
+                ln_ext = gdlambda_log[0] + dlnl * np.arange(-npad, len(gdlambda_log) + npad)
+
+            temp_log = q3dmath.interptemp(ln_ext, np.log(templatelambdaz), template['flux'])
+            vsyst = -npad * velscale
 
             # Check polynomial degree
             add_poly_degree = 4
@@ -487,6 +506,7 @@ def fitspec(wlambda: np.ndarray,
                       mdegree=mult_poly_degree,
                       reddening=q3di.av_star,
                       lam=redlam,
+                      vsyst=vsyst,
                       quiet=quiet,**argscontfit_use)
 
             

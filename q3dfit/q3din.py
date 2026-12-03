@@ -373,6 +373,7 @@ class q3din:
                      startempfile: Optional[str]=None,
                      startempwaveunit: Literal['micron', 'Angstrom']='micron',
                      startempvac: bool=True,
+                     startemppadkms: float=1500.,
                      quiet: bool=False,
                      tweakcont: bool=False,
                      argstweakcont: dict={}
@@ -463,6 +464,10 @@ class q3din:
             data are in air wavelengths, the template is converted to air wavelengths
             in :py:func:`~q3dfit.fitspec.fitspec`. Default is True. Also sets the attribute
             :py:attr:`~q3dfit.q3din.q3din.startempvac`.
+        startemppadkms
+            Optional. Pad stellar template by this number of km/s on each end to avoid
+            edge effects in :py:func:`~q3dfit.fitspec.fitspec`. Default is 1500 km/s. Also sets the attribute
+            :py:attr:`~q3dfit.q3din.q3din.startemppadkms`.
         quiet
             Optional. Suppress messages. Default is False.
         tweakcont
@@ -492,6 +497,7 @@ class q3din:
         self.startempfile = startempfile
         self.startempvac = startempvac
         self.startempwaveunit = startempwaveunit
+        self.startemppadkms = startemppadkms
         self.tweakcont = tweakcont
         self.argstweakcont = argstweakcont
 

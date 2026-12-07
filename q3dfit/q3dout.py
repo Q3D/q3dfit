@@ -25,6 +25,8 @@ from q3dfit.qsohostfcn import qsohostfcn
 from q3dfit.contfit import readcf
 from q3dfit.exceptions import InitializationError
 from q3dfit.q3dutil import airtovac
+from q3dfit.spectConvol import spectConvol
+from q3dfit.lineinit import convgauss
 
 class q3dout:
     '''
@@ -321,9 +323,10 @@ class q3dout:
 
     def cmplin(self,
                line: str,
-               comp: int) -> np.ndarray:
+               comp: int,
+               specconv: Optional[spectConvol]=None) -> np.ndarray:
         '''
-        Return the model flux for all fitted wavelengths in a given line and component, 
+        Return the intrinsic model flux for all fitted wavelengths in a given line and component, 
         from the best-fit parameters in :py:attr:`~q3dfit.q3dout.q3dout.param`.
 
         Parameters
@@ -332,6 +335,9 @@ class q3dout:
             Emission line for which to compute flux.
         comp
             Component (0-indexed) for which to compute flux.
+        specconv
+
+
 
         Returns
         -------
@@ -345,22 +351,26 @@ class q3dout:
         gausspar[0] = self.param[mName+'flx']
         gausspar[1] = self.param[mName+'cwv']
         gausspar[2] = self.param[mName+'sig']
-        # convert sigma to wavelength space from km/s, since the model is in wavelength space
-        gausspar[2] = gausspar[2] * gausspar[1]/c.to('km/s').value
 
-        def gaussian(xi: np.ndarray,
-                     parms: np.ndarray) -> np.ndarray:
-            a = parms[0]  # amp
-            b = parms[1]  # mean
-            c = parms[2]  # standard dev
+        if specconv is not None:
+            flux = convgauss(self.wave, gausspar[0], gausspar[1], gausspar[2], SPECRES=specconv)
+        else:
+            # convert sigma to wavelength space from km/s, since the model is in wavelength space
+            gausspar[2] = gausspar[2] * gausspar[1]/c.to('km/s').value
 
-            # Anything higher-precision than this (e.g., float64) slows things down
-            # a bunch. longdouble completely chokes on lack of memory.
-            arg = np.array(-0.5 * ((xi - b)/c)**2, dtype=np.float32)
-            g = a * np.exp(arg)
-            return g
+            def gaussian(xi: np.ndarray,
+                         parms: np.ndarray) -> np.ndarray:
+                a = parms[0]  # amp
+                b = parms[1]  # mean
+                c = parms[2]  # standard dev
 
-        flux = gaussian(self.wave, gausspar)
+                # Anything higher-precision than this (e.g., float64) slows things down
+                # a bunch. longdouble completely chokes on lack of memory.
+                arg = np.array(-0.5 * ((xi - b)/c)**2, dtype=np.float32)
+                g = a * np.exp(arg)
+                return g
+
+            flux = gaussian(self.wave, gausspar)
 
         return flux
 

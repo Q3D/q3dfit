@@ -478,7 +478,6 @@ def fitspec(wlambda: np.ndarray,
                     redlam *= 1.e4
 
             # run ppxf
-            #import pdb; pdb.set_trace()
             pp = ppxf(temp_log, gdflux_log, gderr_log, velscale,
                       [0, siginit_stars],
                       bounds=bounds,

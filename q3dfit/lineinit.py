@@ -105,7 +105,7 @@ def lineinit(linelist: Table,
             # LMFIT parameters can only consist of letters,  numbers, or _
             lmline = q3dutil.lmlabel(line)
             mName = f'{lmline.lmlabel}_{i}_'
-            imodel = Model(manygauss, prefix=mName, SPECRES=specConv)
+            imodel = Model(convgauss, prefix=mName, SPECRES=specConv)
             if isinstance(totmod, Model):
                 totmod += imodel
             else:
@@ -401,20 +401,21 @@ def set_params(fit_params: Parameters,
     return fit_params
 
 
-def manygauss(x: np.ndarray,
-              flx: np.ndarray,
+def convgauss(x: np.ndarray,
+              flx: float,
               cwv: float,
               sig: float,
               SPECRES: Optional[spectConvol]=None) -> np.ndarray:
     '''
-    Generate a Gaussian model for a given set of parameters.
+    Generate a Gaussian model for a given set of parameters, and convolve it with 
+    a spectral resolution model if required.
 
     Parameters
     ----------
     x
         Wavelength array.
     flx
-        Flux array.
+        Peak flux.
     cwv
         Central wavelength.
     sig

@@ -967,6 +967,8 @@ def plotline(q3do: q3dout,
                 yranmax = ymodmax
             if yran is None:
                 yranpan = [yranmin, yranmax]
+            else:
+                yranpan = copy(yran)
             if zeroymin:
                 yranpan[0]=0.
             icol = (float(i))/(float(nx))
@@ -999,14 +1001,13 @@ def plotline(q3do: q3dout,
                     if refwav >= xran[0] and refwav <= xran[1]:
                         if f'{lmline.lmlabel}_{j}_cwv' in \
                             q3do.param.keys():
-                            flux = q3do.cmplin(line, j)
-                            #import pdb; pdb.set_trace()
-                            if specConv is not None:
-                                conv = specConv.spect_convolver(wave, flux, 
-                                                                wavecen=refwav)
-                            else:
-                                conv = flux
-                            ax0.plot(wave, yranpan[0] + conv, color=colors[j],
+                            flux = q3do.cmplin(line, j, specconv=specConv)
+                            #if specConv is not None:
+                            #    conv = specConv.spect_convolver(wave, flux, 
+                            #                                    wavecen=refwav)
+                            #else:
+                            #    conv = flux
+                            ax0.plot(wave, yranpan[0] + flux, color=colors[j],
                                      linewidth=2, linestyle='dashed')
                         ax0.annotate(linetext[k], (0.05, 1. - ylaboff),
                                      xycoords='axes fraction',
@@ -1209,7 +1210,7 @@ def plotcontcomponents(q3do: q3dout,
         mass_percentage = [''] * len(indecies)
     # Create a list of relavent templates
     templates_list = [templates_list[:, i] for i in range(len(indecies))]
-    labels_list = [f'Age: {(ages[i]/1e9):.2f} Gyr | Z: {zs[i]:.3f}{flux_percentage[i]}{mass_percentage[i]}' for i in range(len(indecies))]
+    labels_list = [f'Age: {(ages[i]/1e9):.3f} Gyr | Z: {zs[i]:.3f}{flux_percentage[i]}{mass_percentage[i]}' for i in range(len(indecies))]
     # Plotting the compoonents plot
     
     if components_plot:

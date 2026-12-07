@@ -107,9 +107,9 @@ class Cube:
         set to None.
     wave : numpy.ndarray
         Wavelength array (nwave).
-    cdelt : float
-        Constant dispersion. If a wavelength extension is present, this is the difference
-        between the first two wavelengths.
+    cdelt : numpy.ndarray
+        Dispersion array. If dispersion is constant, this is a 1-element array. If dispersion 
+        is not constant, this is an array of length nwave-1.
     crpix : int
         WCS pixel zero point, in unity-offset coordinates. If a wavelength extension is 
         present, this is the first pixel (i.e., 1).
@@ -397,7 +397,7 @@ class Cube:
             self.crval = self.wave[0]
             self.crpix = 1
             # assume constant dispersion
-            self.cdelt = self.wave[1]-self.wave[0]
+            self.cdelt = np.array(np.diff(self.wave))
         else:
             try:
                 self.crval = header[CRVAL]
@@ -409,11 +409,11 @@ class Cube:
                 self._wav0 = header[CRVAL] - (header[CRPIX] - 1) * \
                     header[CDELT]
                 self.wave = self._wav0 + np.arange(nwave)*header[CDELT]
-                self.cdelt = header[CDELT]
+                self.cdelt = np.array([header[CDELT]])
             elif CD in header:
                 self._wav0 = header[CRVAL] - (header[CRPIX] - 1) * header[CD]
                 self.wave = self._wav0 + np.arange(nwave)*header[CD]
-                self.cdelt = header[CD]
+                self.cdelt = np.array([header[CD]])
             else:
                 raise CubeError('Cannot find or compute wavelengths')
         # explicitly cast as float64
@@ -423,8 +423,9 @@ class Cube:
         if self.waveunit_in != self.waveunit_out:
             wave_in = self.wave * u.Unit(self.waveunit_in)
             self.wave = wave_in.to(u.Unit(self.waveunit_out)).value
-            cdelt_in = self.cdelt * u.Unit(self.waveunit_in)
-            self.cdelt = cdelt_in.to(u.Unit(self.waveunit_out)).value
+            for i in np.arange(self.cdelt.shape[0]-1):
+                cdelt_in = self.cdelt[i] * u.Unit(self.waveunit_in)
+                self.cdelt[i] = cdelt_in.to(u.Unit(self.waveunit_out)).value
 
         '''
         This feature is not currently implemented.
@@ -582,7 +583,10 @@ class Cube:
         print(f"Wavelength range: [{self.wave[0]:0.5f},",
               f"{self.wave[self.nwave-1]:0.5f}]",
               f"{self.waveunit_out}")
-        print(f"Dispersion: {self.cdelt:0.5f} {self.waveunit_out}")
+        if self.cdelt.shape[0] == 1:
+            print(f"Constant dispersion: {self.cdelt[0]:0.5f} {self.waveunit_out}")
+        else:
+            print(f"Mean dispersion: {np.mean(self.cdelt):0.5f} {self.waveunit_out}")
         print(f"Input flux units: {self.fluxunit_in}")
         print(f"Input wave units: {self.waveunit_in}")
         print(f"Output flux units: {self.fluxunit_out}")
@@ -965,7 +969,9 @@ class Cube:
                                'CRVAL1': self.crval,
                                'CTYPE1': 'WAVE',
                                'BUNIT': self.fluxunit_out})
-
+        else:
+            raise NotImplementedError('writespec: writing wavelength extension not implemented yet')
+ 
         if self.datext != 0:
             # create empty PHU
             hdu1 = fits.PrimaryHDU(header=self.header_phu)

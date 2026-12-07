@@ -496,20 +496,20 @@ def plotcont(q3do: q3dout,
                         spec_out = comp_best_fit[comp_i]
                         if comp_i+'_ext' in compkeys:
                             spec_out *= comp_best_fit[comp_i+'_ext']
-                            extlab = f'A$_V$={q3do.ct_coeff['MIRparams'][comp_i+'_ext_Av'].value:0.2f}'
+                            extlab = f"A$_V$={q3do.ct_coeff['MIRparams'][comp_i+'_ext_Av'].value:0.2f}"
                         else:
                             extlab = ''
                         if comp_i+'_abs' in compkeys:
                             spec_out *= comp_best_fit[comp_i+'_abs']
-                            abslab = f'$\\tau$={q3do.ct_coeff['MIRparams'][comp_i+'_abs_tau'].value:0.2f}'
+                            abslab = f"$\\tau$={q3do.ct_coeff['MIRparams'][comp_i+'_abs_tau'].value:0.2f}"
                         else:
                             abslab = ''
                         if 'blackbody' in comp_i:
-                            label = f'BB {q3do.ct_coeff['MIRparams'][comp_i+'T'].value:0.0f}K'+f' {extlab} {abslab}'
+                            label = f"BB {q3do.ct_coeff['MIRparams'][comp_i+'T'].value:0.0f}K"+f' {extlab} {abslab}'
                         elif 'powerlaw' in comp_i:
-                            label = 'PL f$_\lambda\propto\lambda^{'+f'{q3do.ct_coeff['MIRparams'][comp_i+'b'].value:0.2f}'+'}$'+f' {extlab} {abslab}'
+                            label = 'PL f$_\lambda\propto\lambda^{'+f"{q3do.ct_coeff['MIRparams'][comp_i+'b'].value:0.2f}"+'}$'+f' {extlab} {abslab}'
                         elif 'template' in comp_i:
-                            label = f'Template {comp_i.split("_")[1]}'
+                            label = f"Template {comp_i.split('_')[1]}"
                         else:
                             label = comp_i
                         if fluxunit_out == 'lambdaflambda':
@@ -684,11 +684,11 @@ def plotcont(q3do: q3dout,
                                 if comp_i+'_abs' in compkeys:
                                     spec_out *= comp_best_fit[comp_i+'_abs']
                                 if 'blackbody' in comp_i:
-                                    label = f'BB {q3do.ct_coeff['MIRparams'][comp_i+'T'].value:0.0f}K'
+                                    label = f"BB {q3do.ct_coeff['MIRparams'][comp_i+'T'].value:0.0f}K"
                                 elif 'powerlaw' in comp_i:
-                                    label = 'PL f$_\lambda\propto\lambda^{'+f'{q3do.ct_coeff['MIRparams'][comp_i+'b'].value:0.2f}'+'}$'
+                                    label = 'PL f$_\lambda\propto\lambda^{'+f"{q3do.ct_coeff['MIRparams'][comp_i+'b'].value:0.2f}"+'}$'
                                 elif 'template' in comp_i:
-                                    label = f'Template {comp_i.split("_")[1]}'
+                                    label = f"Template {comp_i.split('_')[1]}"
                                 else:
                                     label = comp_i
                                 if fluxunit_out == 'lambdaflambda':
